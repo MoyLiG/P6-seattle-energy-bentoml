@@ -1,0 +1,19 @@
+python -c "
+import requests
+url = 'https://seattle-energy-api-485170616971.europe-west9.run.app/predict'
+payload = {'input_data': {
+    'property_type': 'Small- and Mid-Sized Office',
+    'year_built': 1990,
+    'number_of_floors': 5,
+    'property_gfa_total': 50000.0,
+    'property_gfa_parking': 5000.0,
+    'neighborhood': 'DOWNTOWN',
+    'zip_code': '98101',
+    'council_district': 7,
+    'has_electricity': True,
+    'has_natural_gas': True
+}}
+r = requests.post(url, json=payload)
+print(r.status_code)
+print(r.json())
+"

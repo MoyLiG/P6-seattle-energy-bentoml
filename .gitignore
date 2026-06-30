@@ -1,0 +1,30 @@
+# Données, modèle, figures (non publiés)
+data/
+figures/
+best_model.pkl
+*.csv
+
+# Python / env
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# BentoML artefacts
+bentoml/
+
+# Secrets
+.env
+*.env
+gcloud-credentials.json
+service-account*.json
+
+# Traces & archives
+CLAUDE.md
+.claude/
+graphify-out/
+.graphify*/
+tasks/
+journal.md
+JOURNAL.md
+*.zip

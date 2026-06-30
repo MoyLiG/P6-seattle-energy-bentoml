@@ -1,0 +1,47 @@
+# bentofile.yaml — Configuration de build pour le Bento (image Docker)
+#
+# Ce fichier déclare tous les éléments nécessaires au déploiement :
+# - Le service principal (service.py)
+# - Le code source (schemas.py, preprocessing.py)
+# - Le modèle (inclus automatiquement via bentoml.sklearn.get)
+# - Les dépendances Python
+#
+# Pour construire l'image Docker :
+#   bentoml build
+#   bentoml containerize seattle_energy_prediction:latest
+#
+# Pour déployer sur Google Cloud Run :
+#   docker tag seattle_energy_prediction:xxxx gcr.io/PROJECT_ID/seattle-energy-api
+#   docker push gcr.io/PROJECT_ID/seattle-energy-api
+#   gcloud run deploy seattle-energy-api --image gcr.io/PROJECT_ID/seattle-energy-api --port 3000
+
+service: "service:EnergyPredictionService"
+
+description: |
+  API de prédiction de la consommation d'énergie des bâtiments non résidentiels
+  de Seattle. Basée sur un modèle RandomForest entraîné sur les données du
+  Building Energy Benchmarking 2016 de la ville de Seattle.
+
+labels:
+  project: seattle-energy-prediction
+  team: data-engineering
+  owner: seattle-city
+
+include:
+  - "service.py"
+  - "schemas.py"
+  - "preprocessing.py"
+
+models:
+  - "seattle_energy_model:latest"
+
+python:
+  packages:
+    - setuptools==69.5.1
+    - scikit-learn==1.6.1
+    - pandas==2.2.3
+    - numpy==2.2.3
+    - pydantic==2.10.6
+
+docker:
+  python_version: "3.11"

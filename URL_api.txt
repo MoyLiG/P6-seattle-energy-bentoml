@@ -1,0 +1,20 @@
+https://seattle-energy-api-485170616971.europe-west9.run.app
+
+------------------------------------------------------------
+{
+  "input_data": {
+    "property_type": "Small- and Mid-Sized Office",
+    "year_built": 1990,
+    "number_of_floors": 5,
+    "property_gfa_total": 50000,
+    "property_gfa_parking": 5000,
+    "number_of_buildings": 1,
+    "neighborhood": "DOWNTOWN",
+    "zip_code": "98101",
+    "council_district": 7,
+    "number_of_use_types": 1,
+    "has_electricity": true,
+    "has_natural_gas": false,
+    "has_steam": false
+  }
+}

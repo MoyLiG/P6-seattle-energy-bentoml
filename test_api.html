@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Seattle Energy Prediction — Test API</title>
+  <style>
+    body { font-family: sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; background: #f5f5f5; }
+    h1 { color: #2c3e50; }
+    label { display: block; margin-top: 12px; font-weight: bold; font-size: 0.9em; color: #444; }
+    input, select { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    button { margin-top: 20px; padding: 12px 24px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; }
+    button:hover { background: #1a6a9a; }
+    #result { margin-top: 24px; padding: 16px; background: white; border-radius: 6px; border-left: 4px solid #2980b9; white-space: pre-wrap; font-family: monospace; font-size: 0.88em; display: none; }
+    #result.error { border-left-color: #e74c3c; }
+    #result.success { border-left-color: #27ae60; }
+    .section { background: white; padding: 20px; border-radius: 8px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; font-size: 1em; color: #555; text-transform: uppercase; letter-spacing: 0.05em; }
+  </style>
+</head>
+<body>
+
+<h1>🏙️ Seattle Energy Prediction API</h1>
+<p>Interface de test pour l'API déployée sur Google Cloud Run.</p>
+
+<div class="section">
+  <h2>Configuration</h2>
+  <label>URL de l'API</label>
+  <input type="text" id="apiUrl" value="https://seattle-energy-api-485170616971.europe-west9.run.app/predict">
+</div>
+
+<div class="section">
+  <h2>Bâtiment</h2>
+
+  <label>Type de propriété</label>
+  <select id="property_type">
+    <option>Small- and Mid-Sized Office</option>
+    <option>Large Office</option>
+    <option>Warehouse</option>
+    <option>Other</option>
+    <option>Mixed Use Property</option>
+    <option>Retail Store</option>
+    <option>Hotel</option>
+    <option>Worship Facility</option>
+    <option>Distribution Center</option>
+    <option>K-12 School</option>
+    <option>Supermarket / Grocery Store</option>
+    <option>Medical Office</option>
+    <option>Self-Storage Facility</option>
+    <option>University</option>
+    <option>Residence Hall</option>
+    <option>Senior Care Community</option>
+  </select>
+
+  <label>Année de construction</label>
+  <input type="number" id="year_built" value="1990" min="1800" max="2025">
+
+  <label>Nombre d'étages</label>
+  <input type="number" id="number_of_floors" value="5" min="1" max="120">
+
+  <label>Surface totale (pieds carrés)</label>
+  <input type="number" id="property_gfa_total" value="50000" min="1">
+
+  <label>Surface parking (pieds carrés)</label>
+  <input type="number" id="property_gfa_parking" value="5000" min="0">
+</div>
+
+<div class="section">
+  <h2>Localisation</h2>
+
+  <label>Quartier</label>
+  <select id="neighborhood">
+    <option>DOWNTOWN</option>
+    <option>LAKE UNION</option>
+    <option>NORTH</option>
+    <option>NORTHEAST</option>
+    <option>NORTHWEST</option>
+    <option>CENTRAL</option>
+    <option>EAST</option>
+    <option>SOUTHEAST</option>
+    <option>SOUTHWEST</option>
+    <option>BALLARD</option>
+    <option>DELRIDGE</option>
+    <option>GREATER DUWAMISH</option>
+    <option>MAGNOLIA / QUEEN ANNE</option>
+  </select>
+
+  <label>Code postal (format 98XXX)</label>
+  <input type="text" id="zip_code" value="98101" pattern="98\d{3}">
+
+  <label>District municipal (1 à 7)</label>
+  <input type="number" id="council_district" value="7" min="1" max="7">
+</div>
+
+<div class="section">
+  <h2>Sources d'énergie</h2>
+  <label><input type="checkbox" id="has_electricity" checked> Électricité</label>
+  <label><input type="checkbox" id="has_natural_gas"> Gaz naturel</label>
+  <label><input type="checkbox" id="has_steam"> Vapeur (réseau urbain)</label>
+</div>
+
+<button onclick="predict()">🔮 Prédire la consommation</button>
+
+<div id="result"></div>
+
+<script>
+async function predict() {
+  const url = document.getElementById('apiUrl').value;
+  const payload = {
+    input_data: {
+      property_type: document.getElementById('property_type').value,
+      year_built: parseInt(document.getElementById('year_built').value),
+      number_of_floors: parseInt(document.getElementById('number_of_floors').value),
+      property_gfa_total: parseFloat(document.getElementById('property_gfa_total').value),
+      property_gfa_parking: parseFloat(document.getElementById('property_gfa_parking').value),
+      neighborhood: document.getElementById('neighborhood').value,
+      zip_code: document.getElementById('zip_code').value,
+      council_district: parseInt(document.getElementById('council_district').value),
+      has_electricity: document.getElementById('has_electricity').checked,
+      has_natural_gas: document.getElementById('has_natural_gas').checked,
+      has_steam: document.getElementById('has_steam').checked,
+    }
+  };
+
+  const result = document.getElementById('result');
+  result.style.display = 'block';
+  result.className = '';
+  result.textContent = 'Chargement...';
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json();
+    if (response.ok) {
+      result.className = 'success';
+      result.textContent =
+        `✅ Prédiction réussie (${response.status})\n\n` +
+        `Consommation prédite :\n` +
+        `  ${data.predicted_energy_kbtu?.toLocaleString('fr-FR')} kBtu\n` +
+        `  ${data.predicted_energy_kwh?.toLocaleString('fr-FR')} kWh\n` +
+        `  ${data.predicted_energy_mwh?.toLocaleString('fr-FR')} MWh\n\n` +
+        `Réponse complète :\n` +
+        JSON.stringify(data, null, 2);
+    } else {
+      result.className = 'error';
+      result.textContent = `❌ Erreur ${response.status}\n\n` + JSON.stringify(data, null, 2);
+    }
+  } catch (e) {
+    result.className = 'error';
+    result.textContent = `❌ Erreur réseau : ${e.message}`;
+  }
+}
+</script>
+
+</body>
+</html>
