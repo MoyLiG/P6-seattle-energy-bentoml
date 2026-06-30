@@ -19,7 +19,7 @@ seaborn==0.13.2
 
 # --- Partie 2 : API BentoML ---------------------------------
 # Versions épinglées en cohérence avec bentofile.yaml
-bentoml==1.3.17
+bentoml==1.4.39
 scikit-learn==1.6.1
 pandas==2.2.3
 numpy==2.2.3
