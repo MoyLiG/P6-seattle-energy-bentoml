@@ -1,5 +1,33 @@
 # 🏢 Seattle Energy Prediction API — Guide de Déploiement
 
+Prédiction de la consommation énergétique des bâtiments non résidentiels de
+Seattle, servie par une API BentoML déployée sur Google Cloud Run.
+
+## Modèle servi
+
+### Choix du modèle
+
+![Comparaison des modèles — R² Train/Test, MAE et diagnostic d'overfit](docs/slides/comparaison-modeles.png)
+
+Quatre modèles comparés à une baseline `DummyRegressor`. Le **Random Forest**
+est retenu sur le R² Test (0.70), en assumant un overfit visible à l'écart entre
+R² Train (0.96) et R² Test (0.70). MAE de 2.88M kBtu, soit 1.8× mieux que la
+baseline.
+
+### Réglage des hyperparamètres
+
+![Optimisation GridSearchCV — grille de recherche et métriques finales](docs/slides/optimisation-gridsearchcv.png)
+
+`GridSearchCV` combiné à une transformation `log(target)` : l'écart Train/Test
+tombe de 0.32 à 0.14. Le R² Test perd 4 points (0.70 → 0.66) mais le modèle
+généralise nettement mieux — c'est cette version qui est déployée
+(cf. `save_model.py`).
+
+Métriques finales : **R² Test 0.66** · **MAE 3.08M kBtu** · **RMSE 6.87M kBtu**.
+
+> Démarche complète dans le [support de soutenance](docs/Le_Gall_Morgan_2_presentation_032026.pdf)
+> et le [notebook](Le_Gall_Morgan_1_notebook_032026.ipynb).
+
 ## Architecture du projet
 
 ```
